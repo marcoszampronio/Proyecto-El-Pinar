@@ -8,7 +8,8 @@
 Cada vez que una reserva se crea, se confirma o se cancela (sea desde la web,
 el panel de admin, o los procesos automáticos de turnos fijos / vencimiento),
 el backend avisa y la fila correspondiente se crea o actualiza sola en esta
-planilla, buscándola por el código de reserva.
+planilla, buscándola por el código y la fecha de creación de la reserva (el
+código solo no alcanza: se repite cuando un turno se vuelve a reservar).
 
 Planilla ya creada: **El Pinar — Reservas en vivo**
 https://docs.google.com/spreadsheets/d/12JXb7D5OuP4ZXsQF-YkD-qpTyFHvNPUYQaHSYyziSd4/edit

@@ -3,7 +3,8 @@
 // implementarlo como app web.
 //
 // Recibe un POST del backend cada vez que una reserva se crea, confirma o
-// cancela, y escribe/actualiza la fila correspondiente (por código).
+// cancela, y escribe/actualiza la fila correspondiente (por código y fecha
+// de creación).
 
 var SECRETO = 'PEGAR_ACA_EL_MISMO_VALOR_DE_GOOGLE_SHEETS_WEBHOOK_SECRET';
 var NOMBRE_HOJA = 'Reservas';
@@ -36,7 +37,7 @@ function doPost(e) {
     fila.confirmada, fila.cancelada, fila.canceladaPor,
   ];
 
-  var filaExistente = buscarFilaPorCodigo(hoja, fila.code);
+  var filaExistente = buscarFila(hoja, fila);
   if (filaExistente) {
     hoja.getRange(filaExistente, 1, 1, valores.length).setValues([valores]);
   } else {
@@ -60,12 +61,15 @@ function obtenerOCrearHoja() {
   return hoja;
 }
 
-function buscarFilaPorCodigo(hoja, codigo) {
+// El código de reserva se repite cuando un turno cancelado se vuelve a
+// reservar, así que la fila se identifica por código + fecha de creación
+// (columnas A y J). Buscando solo por código se pisaba la reserva anterior.
+function buscarFila(hoja, fila) {
   var ultimaFila = hoja.getLastRow();
   if (ultimaFila < 2) return null;
-  var codigos = hoja.getRange(2, 1, ultimaFila - 1, 1).getValues();
-  for (var i = 0; i < codigos.length; i++) {
-    if (codigos[i][0] === codigo) return i + 2;
+  var datos = hoja.getRange(2, 1, ultimaFila - 1, 10).getValues();
+  for (var i = 0; i < datos.length; i++) {
+    if (datos[i][0] === fila.code && String(datos[i][9]) === String(fila.creada)) return i + 2;
   }
   return null;
 }
